@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Antes e Depois</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3B1F12">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Antes e Depois">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#FAF6F0;--ink:#2B1A12;--br:#3B1F12;--go:#8A5A2B;--go2:#C9966A;--ln:#E4D6C6;--err:#9B2C2C;--mu:#6b5648}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+h1,h2,.top b{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+h1{font-size:30px;margin:6px 0;line-height:1.1}h2{font-size:22px;margin:22px 0 6px}
+:focus-visible{outline:3px solid var(--go2);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--br);color:#F5E6D3;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.top img{height:34px}.top b{font-size:20px}.sp{flex:1}
+.ib{min-height:44px;min-width:44px;border:0;background:transparent;color:#F5E6D3;font:inherit;font-size:17px}
+main{max-width:560px;margin:0 auto;padding:14px 16px calc(40px + env(safe-area-inset-bottom))}
+.btn{display:block;width:100%;min-height:48px;margin:10px 0;border:2px solid var(--br);border-radius:12px;background:var(--br);color:#F5E6D3;font:inherit;font-weight:600;padding:10px 16px}
+.btn.sec{background:transparent;color:var(--br)}.btn.danger{background:transparent;color:var(--err);border-color:var(--err)}.btn.sm{min-height:44px;margin:4px 0;padding:6px}
+.in{display:block;width:100%;min-height:48px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:#fff;color:var(--ink);margin:6px 0}
+textarea.in{min-height:96px}
+label{display:block;font-weight:600;margin-top:12px}
+.card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px;margin:10px 0;font:inherit;color:inherit}
+.row{display:flex;justify-content:space-between;align-items:center;min-height:56px}.row small{display:block;color:var(--mu)}
+.muted,small{color:var(--mu)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:44px;padding:6px 14px;border-radius:22px;border:1.5px solid var(--br);background:transparent;color:var(--br);font:inherit}.chip.on{background:var(--br);color:#F5E6D3}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.ph{display:block;width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#EFE4D6;border:0;padding:0;margin:6px 0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph.empty{display:grid;place-items:center;color:#8a7767;font-size:14px}
+.th{display:flex;gap:6px;margin-top:8px;overflow:hidden}.th img{width:48px;height:64px;object-fit:cover;border-radius:6px;flex:none}
+.cmp,.mf{position:relative;aspect-ratio:3/4;max-width:480px;margin:10px auto;overflow:hidden;border-radius:12px;background:#222;touch-action:none;user-select:none;-webkit-user-select:none}
+.ly{position:absolute;inset:0;overflow:hidden}.w{position:absolute;inset:0;transform-origin:center}.w img,.mf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mk{position:absolute;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);background:rgba(255,255,255,.12)}
+.lbl{position:absolute;top:10px;background:rgba(59,31,18,.85);color:#F5E6D3;padding:4px 12px;border-radius:14px;font-size:14px;pointer-events:none}.lbl.l{left:10px}.lbl.r{right:10px}
+.bar{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--br)}
+#mb{position:absolute;border:3px dashed #fff;box-shadow:0 0 0 2px var(--br);touch-action:none}#mh{position:absolute;right:-14px;bottom:-14px;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--br);touch-action:none}
+#modal{position:fixed;inset:0;background:rgba(30,15,8,.6);display:none;z-index:20;overflow:auto;padding:16px}#modal.on{display:block}#modal>div{background:var(--bg);max-width:520px;margin:0 auto;border-radius:16px;padding:18px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:40;background:var(--br);color:#F5E6D3;padding:12px 16px;border-radius:12px;display:none;text-align:center}
+#cam{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column;align-items:center;color:#fff;padding-top:env(safe-area-inset-top)}#cam.on{display:flex}
+.vf{position:relative;width:min(100vw,calc((100dvh - 210px)*.75));aspect-ratio:3/4;overflow:hidden;margin-top:8px}.vf video{width:100%;height:100%;object-fit:cover}.vf svg{position:absolute;inset:0;width:100%;height:100%}
+#ccount{position:absolute;inset:0;display:grid;place-items:center;font-size:120px;font-weight:700;text-shadow:0 2px 12px #000}
+.cc{display:flex;gap:12px;align-items:center;justify-content:center;padding:14px;flex-wrap:wrap}.cc .btn{width:auto;min-width:110px;margin:0}
+.shot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#C9966A;min-width:76px!important;padding:0}
+.lock{text-align:center;padding-top:40px}.lock img{width:180px}
+canvas#art{width:100%;max-width:420px;display:block;margin:10px auto;border-radius:8px;border:1px solid var(--ln)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"></div><div id="modal"></div><div id="toast" role="status"></div>
+<div id="cam"><div class="vf"><video id="camv" autoplay playsinline muted></video>
+<svg viewBox="0 0 300 400" aria-hidden="true"><ellipse cx="150" cy="150" rx="72" ry="92" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".75"/><path d="M25 400C35 320 100 292 150 292S265 320 275 400" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" opacity=".75"/></svg><div id="ccount"></div></div>
+<p id="cname" style="margin:8px 0 0"></p>
+<div class="cc"><button class="btn sec" style="color:#fff;border-color:#fff" data-a="closecam">Fechar</button><button class="btn shot" data-a="shoot" aria-label="Tirar foto"></button><button class="btn sec" style="color:#fff;border-color:#fff" data-a="flip">Virar</button>
+<label style="margin:0;font-weight:400">Contagem <select id="cdelay" class="in" style="display:inline-block;width:auto;min-height:44px;margin:0"><option value="0">0 s</option><option value="3" selected>3 s</option><option value="5">5 s</option></select></label></div></div>
+<input type="file" id="fi" accept="image/*" hidden>
+<script>{
+const $=(s,r=document)=>r.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fd=t=>new Date(t).toLocaleDateString('pt-BR');
+const fday=s=>{const[a,b,c]=s.split('-');return c+'/'+b+'/'+a};
+const ANG=[['frente','Frente'],['dir','Lateral direita'],['esq','Lateral esquerda'],['costas','Costas'],['topo','Topo'],['pontas','Nuca / pontas']];
+const angName=k=>(ANG.find(a=>a[0]===k)||[,k])[1];
+const DEF=['Coloração','Mechas','Retoque de raiz','Corte','Hidratação'];
+let db;const S={v:'home',cid:null,sid:null,phase:'antes',stack:[],locked:true,cmp:null,art:{fmt:'feed',name:false,hide:false}};
+const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('antesdepois',1);r.onupgradeneeded=()=>{const d=r.result;['clients','sessions','photos'].forEach(n=>d.createObjectStore(n,{keyPath:'id'}));d.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const rq=fn(t.objectStore(st));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const get=(st,k)=>tx(st,'readonly',s=>s.get(k)),all=st=>tx(st,'readonly',s=>s.getAll()),put=(st,v,k)=>tx(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k)),del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
+const services=async()=>(await get('meta','services'))||DEF;
+const sha=async p=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ms:'+p)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const urls=new Map();const url=(k,b)=>{if(!urls.has(k))urls.set(k,URL.createObjectURL(b));return urls.get(k)};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',4200)};
+const modal=h=>{const m=$('#modal');m.innerHTML='<div>'+h+'</div>';m.classList.add('on')};const closeModal=()=>{$('#modal').classList.remove('on');$('#modal').innerHTML=''};
+/* imagens */
+async function bmp(b){try{return await createImageBitmap(b,{imageOrientation:'from-image'})}catch(e){return await createImageBitmap(b)}}
+async function toCanvas(b,max){const i=await bmp(b),k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c}
+function lum(c){const t=document.createElement('canvas');t.width=t.height=40;const x=t.getContext('2d');x.drawImage(c,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let s=0;for(let i=0;i<d.length;i+=4)s+=.299*d[i]+.587*d[i+1]+.114*d[i+2];return s/1600}
+const gainFor=m=>clamp(122/Math.max(m,1),.85,1.2);
+function adj(c,g){const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data,L=new Uint8ClampedArray(256);for(let v=0;v<256;v++)L[v]=(v*g-128)*1.04+128;for(let i=0;i<d.length;i+=4){d[i]=L[d[i]];d[i+1]=L[d[i+1]];d[i+2]=L[d[i+2]]}x.putImageData(im,0,0)}
+async function mkThumb(b){const c=await toCanvas(b,360);adj(c,gainFor(lum(c)));return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function prep(pa,pb,on){const[ca,cb]=await Promise.all([toCanvas(pa.blob,1600),toCanvas(pb.blob,1600)]);if(on){const g=gainFor((lum(ca)+lum(cb))/2);adj(ca,g);adj(cb,g)}return[ca,cb]}
+const loadImg=src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src});
+async function addPhoto(sid,phase,angle,blob,date){const sess=await get('sessions',sid);const old=(await all('photos')).find(p=>p.sid===sid&&p.phase===phase&&p.angle===angle);if(old)await del('photos',old.id);await put('photos',{id:uid(),cid:sess.cid,sid,phase,angle,date,blob,thumb:await mkThumb(blob),view:{s:1,x:0,y:0},mask:null});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+function pickFiles(multi,cb){const f=$('#fi');f.multiple=multi;f.value='';f.onchange=()=>cb([...f.files]);f.click()}
+/* navegação */
+const go=(v,p={})=>{S.stack.push({v:S.v,cid:S.cid,sid:S.sid,cmp:S.cmp});Object.assign(S,{v},p);render();scrollTo(0,0)};
+const back=()=>{Object.assign(S,S.stack.pop()||{v:'home'});render()};
+async function render(){
+ if(S.locked)return lockView();
+ const h={home:vHome,client:vClient,session:vSession,compare:vCompare,art:vArt,settings:vSettings}[S.v];
+ const body=await h();
+ app.innerHTML=`<header class="top">${S.v!=='home'?'<button class="ib" data-a="back">‹ Voltar</button>':''}<img src="mono.png" alt=""><b>Mary Silva</b><span class="sp"></span>${S.v==='home'?'<button class="ib" data-a="settings">Ajustes</button>':''}</header><main>${body}</main>`;
+ if(h.after)h.after();
+}
+/* bloqueio */
+async function lockView(){const has=await get('meta','pin');app.innerHTML=`<div class="lock"><img src="logo.png" alt="Mary Silva"><h1>${has?'Digite seu PIN':'Crie um PIN'}</h1><p class="muted">${has?'Para abrir as fotos das clientes.':'De 4 a 8 números. Ele protege a tela do app, mas não criptografa as fotos.'}</p><main><input id="p1" class="in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN" style="text-align:center;font-size:22px">${has?'':'<input id="p2" class="in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Repita o PIN" style="text-align:center;font-size:22px">'}<button class="btn" data-a="${has?'unlock':'setpin'}">${has?'Entrar':'Salvar PIN'}</button></main></div>`}
+/* telas */
+async function vHome(){const cs=(await all('clients')).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')),ss=await all('sessions');
+ return `<input id="q" class="in" placeholder="Buscar cliente" aria-label="Buscar cliente"><button class="btn" data-a="newc">Nova cliente</button>`+(cs.length?cs.map(c=>{const n=ss.filter(s=>s.cid===c.id).length;return `<button class="card row" data-a="openc" data-id="${c.id}" data-n="${esc(c.name.toLowerCase())}"><span><b>${esc(c.name)}</b><small>${n} atendimento${n==1?'':'s'}</small></span><span>›</span></button>`}).join(''):'<p class="muted">Nenhuma cliente cadastrada ainda. Toque em "Nova cliente".</p>')+'<p class="muted" style="margin-top:24px">As fotos ficam só neste aparelho. Limpar os dados do navegador apaga tudo, por isso faça o backup em Ajustes.</p>'}
+vHome.after=()=>{$('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('[data-n]').forEach(b=>b.hidden=!b.dataset.n.includes(q))}};
+async function vClient(){const c=await get('clients',S.cid),ss=(await all('sessions')).filter(s=>s.cid===c.id).sort((a,b)=>b.date.localeCompare(a.date)),ps=(await all('photos')).filter(p=>p.cid===c.id);
+ const cons=c.consent?(c.consent.mode==='public'?'Autorizou divulgação':'Uso apenas interno')+' em '+fd(c.consent.date):'Sem termo registrado';
+ return `<h1>${esc(c.name)}</h1><p class="muted">${esc([c.phone,c.notes].filter(Boolean).join(' · '))}</p>
+ <div class="card"><b>Autorização de uso de imagem</b><p class="muted" style="margin:4px 0">${cons}</p><button class="btn sec sm" data-a="consent">Registrar ou alterar termo</button></div>
+ <button class="btn" data-a="news">Novo atendimento</button>${ps.length>1?'<button class="btn sec" data-a="cmpc">Comparar fotos</button>':''}
+ <h2>Linha do tempo</h2>${ss.length?ss.map(s=>{const th=ps.filter(p=>p.sid===s.id).sort((a,b)=>a.phase.localeCompare(b.phase)).slice(0,6);return `<button class="card" data-a="opens" data-id="${s.id}"><b>${esc(s.service||'Sem serviço')}</b> <small>${fday(s.date)}</small><div class="th">${th.map(p=>`<img alt="" src="${url('t'+p.id,p.thumb)}">`).join('')}</div></button>`}).join(''):'<p class="muted">Nenhum atendimento ainda.</p>'}
+ <div class="two" style="margin-top:20px"><button class="btn sec" data-a="editc">Editar dados</button><button class="btn danger" data-a="delc">Excluir cliente</button></div>`}
+async function vSession(){const s=await get('sessions',S.sid),sv=await services(),ps=(await all('photos')).filter(p=>p.sid===s.id),act=s.angles||['frente','costas'];
+ const opts=[...new Set([...sv,s.service].filter(Boolean))];const both=act.some(k=>ps.find(p=>p.angle===k&&p.phase==='antes')&&ps.find(p=>p.angle===k&&p.phase==='depois'));
+ return `<h1>${esc((await get('clients',s.cid)).name)}</h1>
+ <label for="sv">Serviço</label><select id="sv" class="in"><option value="">Escolha…</option>${opts.map(o=>`<option ${o===s.service?'selected':''}>${esc(o)}</option>`).join('')}</select>
+ <label for="sd">Data do atendimento</label><input id="sd" class="in" type="date" value="${s.date}">
+ <label for="sn">Anotações (produtos, fórmula de cor, tempo de pausa…)</label><textarea id="sn" class="in">${esc(s.notes||'')}</textarea>
+ <h2>Fotos</h2><p class="muted" style="margin:0">Ângulos usados neste atendimento:</p><div class="chips">${ANG.map(a=>`<button class="chip ${act.includes(a[0])?'on':''}" data-a="tang" data-k="${a[0]}">${a[1]}</button>`).join('')}</div>
+ <div class="chips"><button class="chip ${S.phase==='antes'?'on':''}" data-a="phase" data-k="antes">Antes</button><button class="chip ${S.phase==='depois'?'on':''}" data-a="phase" data-k="depois">Depois</button></div>
+ <div class="slots">${act.map(k=>{const p=ps.find(x=>x.phase===S.phase&&x.angle===k);return `<div><b>${angName(k)}</b>${p?`<button class="ph" data-a="view" data-id="${p.id}" aria-label="Abrir foto"><img alt="" src="${url('t'+p.id,p.thumb)}"></button><small>${fd(p.date)}</small>`:'<div class="ph empty">sem foto</div>'}<div class="two"><button class="btn sm" data-a="cam" data-k="${k}">Câmera</button><button class="btn sm sec" data-a="gal" data-k="${k}">Galeria</button></div></div>`}).join('')}</div>
+ <button class="btn sec" data-a="bulk">Importar várias fotos da galeria</button>
+ ${both?'<button class="btn" data-a="cmps">Comparar antes e depois</button>':''}`}
+vSession.after=()=>{const sv=async f=>{const s=await get('sessions',S.sid);Object.assign(s,f);await put('sessions',s)};
+ $('#sv').onchange=e=>sv({service:e.target.value});$('#sd').onchange=e=>e.target.value&&sv({date:e.target.value});$('#sn').onchange=e=>sv({notes:e.target.value})};
+async function vCompare(){const cid=S.cid,ps=(await all('photos')).filter(p=>p.cid===cid),ss=Object.fromEntries((await all('sessions')).filter(s=>s.cid===cid).map(s=>[s.id,s]));
+ const by=k=>ps.filter(p=>p.angle===k).sort((x,y)=>x.date-y.date),angs=ANG.filter(a=>by(a[0]).length),c=S.cmp;
+ if(!c.angle||!by(c.angle).length)c.angle=(angs.find(a=>by(a[0]).length>1)||angs[0]||[])[0];
+ const list=by(c.angle);if(!list.length)return '<p>Nenhuma foto.</p>';
+ if(!list.find(p=>p.id===c.a))c.a=list[0].id;if(!list.find(p=>p.id===c.b))c.b=list[list.length-1].id;
+ const lb=p=>`${fd(p.date)} · ${p.phase==='antes'?'Antes':'Depois'} · ${esc((ss[p.sid]||{}).service||'')}`;
+ return `<h1>Comparar</h1><div class="chips">${angs.map(a=>`<button class="chip ${a[0]===c.angle?'on':''}" data-a="cang" data-k="${a[0]}">${a[1]}</button>`).join('')}</div>
+ <div class="two"><div><label for="sa">Esquerda</label><select id="sa" class="in">${list.map(p=>`<option value="${p.id}" ${p.id===c.a?'selected':''}>${lb(p)}</option>`).join('')}</select></div><div><label for="sb">Direita</label><select id="sb" class="in">${list.map(p=>`<option value="${p.id}" ${p.id===c.b?'selected':''}>${lb(p)}</option>`).join('')}</select></div></div>
+ <div class="cmp" id="cmp"><div class="ly" id="lb"><div class="w"><img id="ib" alt="Depois"><i class="mk"></i></div></div><div class="ly" id="la"><div class="w"><img id="ia" alt="Antes"><i class="mk"></i></div></div><span class="lbl l">Antes</span><span class="lbl r">Depois</span><div class="bar" id="bar"></div></div>
+ <input id="rng" type="range" min="0" max="100" value="50" aria-label="Deslizar entre antes e depois">
+ <p class="muted" style="margin:0">Arraste a foto para alinhar. Escolha qual lado você está movendo:</p>
+ <div class="chips"><button class="chip ${c.side==='a'?'on':''}" data-a="cside" data-k="a">Esquerda</button><button class="chip ${c.side==='b'?'on':''}" data-a="cside" data-k="b">Direita</button><button class="chip" data-a="zin">Ampliar +</button><button class="chip" data-a="zout">Reduzir −</button><button class="chip" data-a="rst">Centralizar</button></div>
+ <label style="font-weight:400"><input type="checkbox" id="cadj" ${c.adj?'checked':''}> Ajuste de luz igual nas duas fotos (a cor do cabelo não é alterada)</label>
+ <button class="btn" data-a="art">Criar arte para compartilhar</button>`}
+vCompare.after=async()=>{const c=S.cmp;if(!$('#cmp'))return;const pa=await get('photos',c.a),pb=await get('photos',c.b);S.cd={pa,pb};
+ $('#sa').onchange=e=>{c.a=e.target.value;render()};$('#sb').onchange=e=>{c.b=e.target.value;render()};$('#cadj').onchange=e=>{c.adj=e.target.checked;render()};
+ const[ca,cb]=await prep(pa,pb,c.adj);if(!$('#ia'))return;$('#ia').src=ca.toDataURL('image/jpeg',.9);$('#ib').src=cb.toDataURL('image/jpeg',.9);
+ const lay=(id,p)=>{const w=$('#'+id+' .w'),m=$('#'+id+' .mk');w.style.transform=`translate(${p.view.x*100}%,${p.view.y*100}%) scale(${p.view.s})`;if(p.mask){m.style.cssText=`left:${p.mask.x*100}%;top:${p.mask.y*100}%;width:${p.mask.w*100}%;height:${p.mask.h*100}%`}else m.style.display='none'};
+ const paint=()=>{lay('la',pa);lay('lb',pb)};paint();S.paint=paint;
+ const r=$('#rng'),set=()=>{$('#la').style.clipPath=$('#la').style.webkitClipPath=`inset(0 ${100-r.value}% 0 0)`;$('#bar').style.left=`calc(${r.value}% - 1.5px)`};r.oninput=set;set();
+ const f=$('#cmp');f.onpointerdown=e=>{const p=c.side==='a'?pa:pb,R=f.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,o={...p.view};f.setPointerCapture(e.pointerId);
+  f.onpointermove=ev=>{p.view.x=o.x+(ev.clientX-sx)/R.width;p.view.y=o.y+(ev.clientY-sy)/R.height;paint()};
+  f.onpointerup=async()=>{f.onpointermove=f.onpointerup=null;await put('photos',p)}}};
+async function vArt(){const a=S.art;return `<h1>Arte para compartilhar</h1><div class="chips"><button class="chip ${a.fmt==='feed'?'on':''}" data-a="afmt" data-k="feed">Feed 4:5</button><button class="chip ${a.fmt==='story'?'on':''}" data-a="afmt" data-k="story">Stories 9:16</button></div>
+ <label style="font-weight:400"><input type="checkbox" id="an" ${a.name?'checked':''}> Mostrar o nome da cliente</label><label style="font-weight:400"><input type="checkbox" id="ah" ${a.hide?'checked':''}> Tapar o rosto (usa a tarja marcada em cada foto)</label>
+ <canvas id="art"></canvas><div class="two"><button class="btn" data-a="share">Compartilhar</button><button class="btn sec" data-a="save">Salvar imagem</button></div><p class="muted">No iPhone, em "Compartilhar" escolha "Salvar imagem" para guardar na galeria.</p>`}
+vArt.after=async()=>{const a=S.art;$('#an').onchange=e=>{a.name=e.target.checked;render()};$('#ah').onchange=e=>{a.hide=e.target.checked;render()};
+ const{pa,pb}=S.cd,cl=await get('clients',S.cid),ss=await get('sessions',pb.sid),[ca,cb]=await prep(pa,pb,S.cmp.adj);await drawArt($('#art'),{pa,pb,ca,cb,cl,ss,...a})};
+async function vSettings(){const sv=await services();return `<h1>Ajustes</h1><h2>Serviços</h2><p class="muted" style="margin:0">Um por linha. Aparecem na lista ao criar um atendimento.</p><textarea id="svt" class="in" style="min-height:150px">${esc(sv.join('\n'))}</textarea><button class="btn" data-a="svcs">Salvar serviços</button>
+ <h2>PIN</h2><input id="np" class="in" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN (4 a 8 números)"><button class="btn sec" data-a="chpin">Trocar PIN</button>
+ <h2>Backup</h2><p class="muted" style="margin:0">Guarda todas as clientes e fotos em um arquivo. Faça com frequência: se os dados do navegador forem limpos ou o celular for trocado, as fotos só voltam pelo backup.</p><button class="btn" data-a="exp">Fazer backup</button><button class="btn sec" data-a="imp">Restaurar backup</button>`}
+/* arte */
+function drawCell(x,c,v,m,hide,px,py,w,h){x.save();x.beginPath();x.rect(px,py,w,h);x.clip();x.translate(px+w/2+v.x*w,py+h/2+v.y*h);x.scale(v.s,v.s);x.translate(-w/2,-h/2);
+ const k=Math.max(w/c.width,h/c.height),dw=c.width*k,dh=c.height*k;x.drawImage(c,(w-dw)/2,(h-dh)/2,dw,dh);
+ if(m&&hide){const t=document.createElement('canvas');t.width=Math.max(4,Math.round(dw/26));t.height=Math.max(4,Math.round(dh/26));t.getContext('2d').drawImage(c,0,0,t.width,t.height);x.save();x.beginPath();x.rect(m.x*w,m.y*h,m.w*w,m.h*h);x.clip();x.imageSmoothingEnabled=true;x.drawImage(t,(w-dw)/2,(h-dh)/2,dw,dh);x.restore()}
+ x.restore();x.strokeStyle='#C9966A';x.lineWidth=3;x.strokeRect(px,py,w,h)}
+async function drawArt(cv,o){const W=1080,st=o.fmt==='story',H=st?1920:1350,x=cv.getContext('2d');cv.width=W;cv.height=H;
+ x.fillStyle='#F6EFE6';x.fillRect(0,0,W,H);const hh=st?300:240;x.fillStyle='#3B1F12';x.fillRect(0,0,W,hh);
+ const lg=await loadImg('logo.png'),lh=hh-50,lw=lg.width*lh/lg.height;x.drawImage(lg,(W-lw)/2,25,lw,lh);
+ const cw=480,ch=640,gx=(W-cw*2-40)/2,top=st?hh+170:hh+95;x.textAlign='center';x.fillStyle='#3B1F12';x.font='600 34px Georgia,serif';
+ x.fillText('ANTES',gx+cw/2,top-24);x.fillText('DEPOIS',gx+cw+40+cw/2,top-24);
+ drawCell(x,o.ca,o.pa.view,o.pa.mask,o.hide,gx,top,cw,ch);drawCell(x,o.cb,o.pb.view,o.pb.mask,o.hide,gx+cw+40,top,cw,ch);
+ let y=top+ch+(st?110:80);x.fillStyle='#3B1F12';x.font='500 58px Georgia,serif';x.fillText(o.ss.service||'',W/2,y);
+ y+=54;x.fillStyle='#8A5A2B';x.font='34px system-ui,sans-serif';x.fillText(fd(o.pb.date),W/2,y);
+ if(o.name){y+=54;x.fillStyle='#3B1F12';x.font='36px system-ui,sans-serif';x.fillText(o.cl.name,W/2,y)}}
+async function artBlob(){const cv=$('#art'),cl=await get('clients',S.cid);if(!cl.consent||cl.consent.mode!=='public'){modal(`<h2 style="margin-top:0">Falta a autorização</h2><p>${esc(cl.name)} ainda não autorizou a divulgação de imagem. Registre o termo antes de compartilhar.</p><button class="btn" data-a="consent">Registrar termo</button><button class="btn sec" data-a="closem">Fechar</button>`);return null}
+ if(S.art.hide&&!(S.cd.pa.mask&&S.cd.pb.mask)){toast('Marque a tarja do rosto nas duas fotos antes (abra a foto no atendimento).');return null}
+ return new Promise(r=>cv.toBlob(r,'image/jpeg',.92))}
+/* backup */
+const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function exportAll(){const[clients,sessions,photos]=await Promise.all([all('clients'),all('sessions'),all('photos')]);const out=[];for(const p of photos)out.push({...p,blob:await b2d(p.blob),thumb:await b2d(p.thumb)});
+ const data=JSON.stringify({v:1,date:Date.now(),services:await services(),clients,sessions,photos:out}),name='backup-antes-depois-'+today()+'.json',f=new File([data],name,{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();toast('Backup gerado. Guarde o arquivo em um lugar seguro.')}
+async function importAll(f){try{const d=JSON.parse(await f.text());for(const c of d.clients)await put('clients',c);for(const s of d.sessions)await put('sessions',s);
+ for(const p of d.photos){p.blob=await (await fetch(p.blob)).blob();p.thumb=await (await fetch(p.thumb)).blob();await put('photos',p)}if(d.services)await put('meta',d.services,'services');toast('Backup restaurado.');render()}catch(e){toast('Não consegui ler esse arquivo de backup.')}}
+/* câmera */
+let stream=null,facing='environment',camAngle=null;
+const stopCam=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+async function startCam(){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:4096},height:{ideal:4096}},audio:false});const v=$('#camv');v.srcObject=stream;await v.play()}catch(e){closeCam();toast('Não consegui abrir a câmera. Permita o acesso nas configurações do celular ou use "Galeria" (lá dá para tirar a foto).')}}
+const closeCam=()=>{stopCam();$('#cam').classList.remove('on')};
+async function shoot(){const n=+$('#cdelay').value;for(let i=n;i>0;i--){$('#ccount').textContent=i;await sleep(1000)}$('#ccount').textContent='';const v=$('#camv'),w=v.videoWidth,h=v.videoHeight;if(!w)return;let cw=w,ch=h;if(w/h>.75)cw=Math.round(h*.75);else ch=Math.round(w/.75);
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,cw,ch);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));await addPhoto(S.sid,S.phase,camAngle,b,Date.now());closeCam();toast('Foto salva.');render()}
+/* visualizar foto + tarja */
+async function viewPhoto(id){const p=await get('photos',id);let m=p.mask?{...p.mask}:null;
+ modal(`<div class="mf" id="mf"><img alt="" src="${url('o'+p.id,p.blob)}"><div id="mb" hidden><b id="mh"></b></div></div><p class="muted" style="text-align:center;margin:0">${angName(p.angle)} · ${p.phase==='antes'?'Antes':'Depois'} · ${fd(p.date)}</p><button class="btn sec" data-a="tarja">${m?'Remover tarja do rosto':'Marcar tarja no rosto'}</button><button class="btn" data-a="closem">Fechar</button><button class="btn danger" data-a="delp">Excluir esta foto</button>`);
+ const mb=$('#mb'),mf=$('#mf'),paint=()=>{mb.hidden=!m;if(m)Object.assign(mb.style,{left:m.x*100+'%',top:m.y*100+'%',width:m.w*100+'%',height:m.h*100+'%'})};paint();
+ const drag=(e,mode)=>{e.preventDefault();e.stopPropagation();const r=mf.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,o={...m};const mv=ev=>{const dx=(ev.clientX-sx)/r.width,dy=(ev.clientY-sy)/r.height;if(mode==='m'){m.x=clamp(o.x+dx,0,1-m.w);m.y=clamp(o.y+dy,0,1-m.h)}else{m.w=clamp(o.w+dx,.06,1-m.x);m.h=clamp(o.h+dy,.06,1-m.y)}paint()};const up=async()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);p.mask=m;await put('photos',p)};addEventListener('pointermove',mv);addEventListener('pointerup',up)};
+ mb.onpointerdown=e=>drag(e,'m');$('#mh').onpointerdown=e=>drag(e,'r');
+ S.pv={p,toggle:async b=>{m=m?null:{x:.28,y:.12,w:.44,h:.26};p.mask=m;await put('photos',p);paint();b.textContent=m?'Remover tarja do rosto':'Marcar tarja no rosto'}}}
+/* formulários */
+const cForm=c=>modal(`<h2 style="margin-top:0">${c?'Editar cliente':'Nova cliente'}</h2><label for="cn">Nome completo</label><input id="cn" class="in" value="${esc(c&&c.name)}" autocomplete="off"><label for="cp">Telefone (opcional)</label><input id="cp" class="in" type="tel" value="${esc(c&&c.phone)}"><label for="co">Observações</label><textarea id="co" class="in">${esc(c&&c.notes)}</textarea><button class="btn" data-a="savec" data-id="${c?c.id:''}">Salvar</button><button class="btn sec" data-a="closem">Cancelar</button>`);
+/* ações */
+const A={
+ back,settings:()=>go('settings'),closem:closeModal,
+ async unlock(){const p=$('#p1').value;if(await sha(p)===await get('meta','pin')){S.locked=false;render()}else{toast('PIN incorreto.');$('#p1').value=''}},
+ async setpin(){const a=$('#p1').value,b=$('#p2').value;if(!/^\d{4,8}$/.test(a))return toast('Use de 4 a 8 números.');if(a!==b)return toast('Os dois PINs precisam ser iguais.');await put('meta',await sha(a),'pin');S.locked=false;render()},
+ async chpin(){const v=$('#np').value;if(!/^\d{4,8}$/.test(v))return toast('Use de 4 a 8 números.');await put('meta',await sha(v),'pin');$('#np').value='';toast('PIN alterado.')},
+ async svcs(){const l=$('#svt').value.split('\n').map(s=>s.trim()).filter(Boolean);await put('meta',l.length?l:DEF,'services');toast('Serviços salvos.')},
+ newc:()=>cForm(),
+ async editc(){cForm(await get('clients',S.cid))},
+ async savec(b){const n=$('#cn').value.trim();if(!n)return toast('Escreva o nome.');const id=b.dataset.id,c=id?await get('clients',id):{id:uid(),created:Date.now()};Object.assign(c,{name:n,phone:$('#cp').value.trim(),notes:$('#co').value.trim()});await put('clients',c);closeModal();if(id)render();else go('client',{cid:c.id})},
+ openc:b=>go('client',{cid:b.dataset.id}),
+ async consent(){const c=await get('clients',S.cid),m=c.consent?c.consent.mode:'public';modal(`<h2 style="margin-top:0">Autorização de uso de imagem</h2><p>${esc(c.name)} autoriza o salão a registrar fotos dos seus cabelos antes e depois do serviço e a usá-las conforme marcado abaixo. A autorização pode ser retirada a qualquer momento, e as fotos serão apagadas a pedido.</p><label style="font-weight:400"><input type="radio" name="cm" value="public" ${m==='public'?'checked':''}> Autoriza a divulgação (redes sociais, WhatsApp e materiais do salão)</label><label style="font-weight:400"><input type="radio" name="cm" value="internal" ${m==='internal'?'checked':''}> Uso apenas interno, para acompanhar o serviço</label><button class="btn" data-a="savecons">Registrar aceite</button><button class="btn sec" data-a="closem">Cancelar</button>`)},
+ async savecons(){const c=await get('clients',S.cid);c.consent={mode:document.querySelector('[name=cm]:checked').value,date:Date.now()};await put('clients',c);closeModal();render()},
+ delc(){modal(`<h2 style="margin-top:0">Excluir cliente?</h2><p>Todos os atendimentos e todas as fotos dela serão apagados deste aparelho. Isso não pode ser desfeito.</p><button class="btn danger" data-a="delcok">Excluir tudo</button><button class="btn" data-a="closem">Cancelar</button>`)},
+ async delcok(){for(const p of(await all('photos')).filter(p=>p.cid===S.cid))await del('photos',p.id);for(const s of(await all('sessions')).filter(s=>s.cid===S.cid))await del('sessions',s.id);await del('clients',S.cid);closeModal();S.stack=[];S.v='home';render()},
+ async news(){const s={id:uid(),cid:S.cid,date:today(),service:'',notes:'',angles:['frente','costas']};await put('sessions',s);S.phase='antes';go('session',{sid:s.id})},
+ opens:b=>{S.phase='antes';go('session',{sid:b.dataset.id})},
+ async tang(b){const s=await get('sessions',S.sid),k=b.dataset.k,a=s.angles||[];s.angles=a.includes(k)?a.filter(x=>x!==k):ANG.map(x=>x[0]).filter(x=>x===k||a.includes(x));await put('sessions',s);render()},
+ phase:b=>{S.phase=b.dataset.k;render()},
+ cam(b){camAngle=b.dataset.k;$('#cname').textContent=angName(camAngle)+' · '+(S.phase==='antes'?'Antes':'Depois');$('#cam').classList.add('on');startCam()},
+ closecam:closeCam,shoot,flip(){facing=facing==='user'?'environment':'user';startCam()},
+ gal(b){const k=b.dataset.k;pickFiles(false,async fs=>{if(!fs[0])return;await addPhoto(S.sid,S.phase,k,fs[0],fs[0].lastModified||Date.now());render()})},
+ async bulk(){const s=await get('sessions',S.sid),ps=(await all('photos')).filter(p=>p.sid===s.id&&p.phase===S.phase);const free=(s.angles||[]).filter(k=>!ps.find(p=>p.angle===k));if(!free.length)return toast('Todos os ângulos já têm foto. Marque mais ângulos acima.');
+  pickFiles(true,async fs=>{fs.sort((a,b)=>a.lastModified-b.lastModified);const use=fs.slice(0,free.length);toast('Importando…');for(let i=0;i<use.length;i++)await addPhoto(S.sid,S.phase,free[i],use[i],use[i].lastModified||Date.now());render();toast(fs.length>use.length?`${use.length} fotos importadas. ${fs.length-use.length} ficaram de fora: faltam ângulos livres.`:`${use.length} foto${use.length>1?'s':''} importada${use.length>1?'s':''}, na ordem dos ângulos.`)})},
+ view:b=>viewPhoto(b.dataset.id),tarja:b=>S.pv.toggle(b),
+ async delp(){await del('photos',S.pv.p.id);closeModal();render()},
+ cmpc(){go('compare',{cmp:{adj:true,side:'a'}})},
+ async cmps(){const ps=(await all('photos')).filter(p=>p.sid===S.sid);const k=ANG.map(a=>a[0]).find(k=>ps.find(p=>p.angle===k&&p.phase==='antes')&&ps.find(p=>p.angle===k&&p.phase==='depois'));go('compare',{cmp:{adj:true,side:'a',angle:k,a:(ps.find(p=>p.angle===k&&p.phase==='antes')||{}).id,b:(ps.find(p=>p.angle===k&&p.phase==='depois')||{}).id}})},
+ cang(b){S.cmp.angle=b.dataset.k;S.cmp.a=S.cmp.b=null;render()},cside(b){S.cmp.side=b.dataset.k;render()},
+ async zin(){const p=S.cd[S.cmp.side==='a'?'pa':'pb'];p.view.s=Math.min(4,p.view.s*1.15);S.paint();await put('photos',p)},
+ async zout(){const p=S.cd[S.cmp.side==='a'?'pa':'pb'];p.view.s=Math.max(1,p.view.s/1.15);S.paint();await put('photos',p)},
+ async rst(){const p=S.cd[S.cmp.side==='a'?'pa':'pb'];p.view={s:1,x:0,y:0};S.paint();await put('photos',p)},
+ art:()=>go('art'),afmt:b=>{S.art.fmt=b.dataset.k;render()},
+ async share(){const b=await artBlob();if(!b)return;const f=new File([b],'antes-depois.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else A.dl(b)}catch(e){}},
+ async save(){const b=await artBlob();if(b)A.dl(b)},
+ dl(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='antes-depois.jpg';a.click();toast('Imagem salva.')},
+ exp:exportAll,imp:()=>pickFiles(false,fs=>fs[0]&&importAll(fs[0]))
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t,e)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&S.locked){const b=app.querySelector('[data-a]');b&&b.click()}});
+let hid=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>120000&&await get('meta','pin')){S.locked=true;closeCam();closeModal();render()}});
+open().then(d=>{db=d;render();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}).catch(()=>{app.innerHTML='<main><h1>Não consegui abrir o armazenamento</h1><p>Abra o app no Safari ou no Chrome, fora do modo privado.</p></main>'});
+}</script></body></html>
