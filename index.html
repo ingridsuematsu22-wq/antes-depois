@@ -155,8 +155,8 @@ async function vArt(){const a=S.art;return `<h1>Arte para compartilhar</h1><div 
  <canvas id="art"></canvas><div class="two"><button class="btn" data-a="share">Compartilhar</button><button class="btn sec" data-a="save">Salvar imagem</button></div><p class="muted">No iPhone, em "Compartilhar" escolha "Salvar imagem" para guardar na galeria.</p>`}
 vArt.after=async()=>{const a=S.art;$('#an').onchange=e=>{a.name=e.target.checked;render()};$('#ah').onchange=e=>{a.hide=e.target.checked;render()};
  const{pa,pb}=S.cd,cl=await get('clients',S.cid),ss=await get('sessions',pb.sid),[ca,cb]=await prep(pa,pb,S.adj);await drawArt($('#art'),{pa,pb,ca,cb,cl,ss,...a})};
-async function vSettings(){const sv=await services();return `<h1>Ajustes</h1><h2>Serviços</h2><p class="muted" style="margin:0">Um por linha. Aparecem na lista ao criar um atendimento.</p><textarea id="svt" class="in" style="min-height:150px">${esc(sv.join('\n'))}</textarea><button class="btn" data-a="svcs">Salvar serviços</button>
- <h2>PIN</h2><input id="np" class="in" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN (4 a 8 números)"><button class="btn sec" data-a="chpin">Trocar PIN</button>
+async function vSettings(){const sv=await services(),pin=await get('meta','pin');return `<h1>Ajustes</h1><h2>Serviços</h2><p class="muted" style="margin:0">Um por linha. Aparecem na lista ao criar um atendimento.</p><textarea id="svt" class="in" style="min-height:150px">${esc(sv.join('\n'))}</textarea><button class="btn" data-a="svcs">Salvar serviços</button>
+ <h2>PIN (opcional)</h2><p class="muted" style="margin:0">${pin?'O app pede o PIN ao abrir.':'Sem PIN, o app abre direto. Quem pegar o celular desbloqueado consegue ver as fotos.'}</p>${pin?'<input id="op" class="in" type="password" inputmode="numeric" maxlength="8" placeholder="PIN atual">':''}<input id="np" class="in" type="password" inputmode="numeric" maxlength="8" placeholder="${pin?'Novo PIN (4 a 8 números)':'Criar PIN (4 a 8 números)'}"><button class="btn sec" data-a="chpin">${pin?'Trocar PIN':'Ativar PIN'}</button>${pin?'<button class="btn danger" data-a="rmpin">Desativar PIN</button>':''}
  <h2>Backup</h2><p class="muted" style="margin:0">Guarda todas as clientes e fotos em um arquivo. Faça com frequência: se os dados do navegador forem limpos ou o celular for trocado, as fotos só voltam pelo backup.</p><button class="btn" data-a="exp">Fazer backup</button><button class="btn sec" data-a="imp">Restaurar backup</button>`}
 /* arte */
 function drawCell(x,c,v,m,hide,px,py,w,h){x.save();x.beginPath();x.rect(px,py,w,h);x.clip();x.translate(px+w/2+v.x*w,py+h/2+v.y*h);x.scale(v.s,v.s);x.translate(-w/2,-h/2);
@@ -204,7 +204,8 @@ const A={
  back,settings:()=>go('settings'),closem(){closeModal();if(S.v==='session')render()},
  async unlock(){const p=$('#p1').value;if(await sha(p)===await get('meta','pin')){S.locked=false;render()}else{toast('PIN incorreto.');$('#p1').value=''}},
  async setpin(){const a=$('#p1').value,b=$('#p2').value;if(!/^\d{4,8}$/.test(a))return toast('Use de 4 a 8 números.');if(a!==b)return toast('Os dois PINs precisam ser iguais.');await put('meta',await sha(a),'pin');S.locked=false;render()},
- async chpin(){const v=$('#np').value;if(!/^\d{4,8}$/.test(v))return toast('Use de 4 a 8 números.');await put('meta',await sha(v),'pin');$('#np').value='';toast('PIN alterado.')},
+ async chpin(){const h=await get('meta','pin'),v=$('#np').value;if(h&&await sha($('#op').value)!==h)return toast('PIN atual incorreto.');if(!/^\d{4,8}$/.test(v))return toast('Use de 4 a 8 números.');await put('meta',await sha(v),'pin');toast('PIN salvo.');render()},
+ async rmpin(){const h=await get('meta','pin');if(await sha($('#op').value)!==h)return toast('PIN atual incorreto.');await del('meta','pin');toast('PIN desativado.');render()},
  async svcs(){const l=$('#svt').value.split('\n').map(s=>s.trim()).filter(Boolean);await put('meta',l.length?l:DEF,'services');toast('Serviços salvos.')},
  newc:()=>cForm(),
  async editc(){cForm(await get('clients',S.cid))},
@@ -238,5 +239,5 @@ const A={
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t,e)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&S.locked){const b=app.querySelector('[data-a]');b&&b.click()}});
 let hid=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>120000&&await get('meta','pin')){S.locked=true;closeCam();closeModal();render()}});
-open().then(d=>{db=d;render();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}).catch(()=>{app.innerHTML='<main><h1>Não consegui abrir o armazenamento</h1><p>Abra o app no Safari ou no Chrome, fora do modo privado.</p></main>'});
+open().then(async d=>{db=d;S.locked=!!(await get('meta','pin'));render();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}).catch(()=>{app.innerHTML='<main><h1>Não consegui abrir o armazenamento</h1><p>Abra o app no Safari ou no Chrome, fora do modo privado.</p></main>'});
 }</script></body></html>
