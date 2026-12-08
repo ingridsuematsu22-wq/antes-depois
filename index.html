@@ -77,7 +77,7 @@ const fd=t=>new Date(t).toLocaleDateString('pt-BR');
 const fday=s=>{const[a,b,c]=s.split('-');return c+'/'+b+'/'+a};
 const ANG=[['frente','Frente'],['dir','Lateral direita'],['esq','Lateral esquerda'],['costas','Costas'],['topo','Topo'],['pontas','Nuca / pontas']];
 const angName=k=>(ANG.find(a=>a[0]===k)||[,k])[1];
-const DEF=['Coloração','Mechas','Retoque de raiz','Corte','Hidratação'];
+const DEF=['Mechas','Hidratação','Coloração','Corte + escova','Sobrancelhas'];
 let db;const S={v:'home',cid:null,sid:null,ang:'frente',sel:null,adj:true,cur:null,stack:[],locked:true,art:{fmt:'feed',name:false,hide:false}};
 const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('antesdepois',1);r.onupgradeneeded=()=>{const d=r.result;['clients','sessions','photos'].forEach(n=>d.createObjectStore(n,{keyPath:'id'}));d.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const rq=fn(t.objectStore(st));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
@@ -159,19 +159,56 @@ async function vSettings(){const sv=await services(),pin=await get('meta','pin')
  <h2>PIN (opcional)</h2><p class="muted" style="margin:0">${pin?'O app pede o PIN ao abrir.':'Sem PIN, o app abre direto. Quem pegar o celular desbloqueado consegue ver as fotos.'}</p>${pin?'<input id="op" class="in" type="password" inputmode="numeric" maxlength="8" placeholder="PIN atual">':''}<input id="np" class="in" type="password" inputmode="numeric" maxlength="8" placeholder="${pin?'Novo PIN (4 a 8 números)':'Criar PIN (4 a 8 números)'}"><button class="btn sec" data-a="chpin">${pin?'Trocar PIN':'Ativar PIN'}</button>${pin?'<button class="btn danger" data-a="rmpin">Desativar PIN</button>':''}
  <h2>Backup</h2><p class="muted" style="margin:0">Guarda todas as clientes e fotos em um arquivo. Faça com frequência: se os dados do navegador forem limpos ou o celular for trocado, as fotos só voltam pelo backup.</p><button class="btn" data-a="exp">Fazer backup</button><button class="btn sec" data-a="imp">Restaurar backup</button>`}
 /* arte */
+/* arte chic: tecido, fontes, destaque no depois */
+const ARTF={};
+async function ensureFonts(){if(ARTF.ok)return;const L=[['CG','fonts/cg-600i.woff2','italic','600'],['CGn','fonts/cg-500.woff2','normal','500'],['CZ','fonts/cz-500.woff2','normal','500'],['CZb','fonts/cz-700.woff2','normal','700']];
+ await Promise.all(L.map(async([n,u,st,w])=>{try{const f=new FontFace(n,`url(${u})`,{style:st,weight:w});await f.load();document.fonts.add(f)}catch(e){}}));ARTF.ok=true}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fabCache={};
+function silk(W,H){const k=W+'x'+H;if(fabCache[k])return fabCache[k];const sw=Math.round(W/2),sh=Math.round(H/2),c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d'),im=x.createImageData(sw,sh),d=im.data,r=rng(7),A=W/H;
+ const S=Math.sin,h=(u,v)=>{const w1=.55*S(1.7*u+2.4*v+.6)+.35*S(3.9*v-2.6*u+1.9)+.18*S(7*u+5*v);
+  const p=(u*.82+v*.58)*11+w1*3.2;return S(p)*.8+S(p*1.7+w1*3+1.1)*.3+S((u*.4-v*.9)*6.5+w1*2)*.3};
+ const cols=[[30,16,9],[62,36,20],[108,68,40],[168,118,76],[214,170,120]],lerp=(a,b,t)=>a+(b-a)*t,e=.0035;
+ for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){const u=i/sw*A,v=j/sh,gx=(h(u+e,v)-h(u-e,v))/(2*e),gy=(h(u,v+e)-h(u,v-e))/(2*e);
+  const nx=-gx*.03,ny=-gy*.03,nz=1,l=Math.hypot(nx,ny,nz),N=[nx/l,ny/l,nz/l];
+  const L=[-.45,-.5,.74],ll=Math.hypot(...L),dif=Math.max(0,(N[0]*L[0]+N[1]*L[1]+N[2]*L[2])/ll);
+  const Hh=[L[0]/ll,L[1]/ll,L[2]/ll+1],hl=Math.hypot(...Hh),sp=Math.pow(Math.max(0,(N[0]*Hh[0]+N[1]*Hh[1]+N[2]*Hh[2])/hl),38);
+  const uu=i/sw,vv=j/sh,vg=1-.18*Math.pow(Math.hypot(uu-.5,vv-.5)*1.3,2);
+  let m=(Math.pow(dif,2.6)*.62+sp*.3+.03)*vg;m=Math.max(0,Math.min(.999,m));
+  const sg=m*4,q=Math.min(3,Math.floor(sg)),f=sg-q,p=(i+j*sw)*4;
+  for(let z=0;z<3;z++)d[p+z]=lerp(cols[q][z],cols[q+1][z],f)+(r()-.5)*2.5;d[p+3]=255}
+ x.putImageData(im,0,0);const o=document.createElement('canvas');o.width=W;o.height=H;const y=o.getContext('2d');y.imageSmoothingEnabled=true;y.imageSmoothingQuality='high';y.drawImage(c,0,0,W,H);fabCache[k]=o;return o}
+function flourish(x,W,H){x.save();x.lineCap='round';
+ const G=(x0,y0,x1,y1)=>goldG(x,x0,y0,x1,y1),cv=(p,w)=>{x.strokeStyle=G(0,0,W,H);x.lineWidth=w;x.globalAlpha=.9;x.beginPath();x.moveTo(p[0],p[1]);x.bezierCurveTo(p[2],p[3],p[4],p[5],p[6],p[7]);x.stroke()};
+ cv([0,H*.14,W*.1,H*.12,W*.26,H*.07,W*.37,0],2.5);cv([0,H*.2,W*.14,H*.16,W*.3,H*.08,W*.4,0],1.5);cv([0,H*.09,W*.07,H*.09,W*.16,H*.05,W*.24,0],1.2);
+ cv([W,H*.88,W*.88,H*.9,W*.74,H*.95,W*.62,H],2.5);cv([W,H*.93,W*.9,H*.95,W*.78,H*.98,W*.7,H],1.5);cv([W,H*.82,W*.93,H*.84,W*.85,H*.9,W*.78,H],1.2);x.restore()}
+function goldG(x,x0,y0,x1,y1){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#F3DDAE');g.addColorStop(.45,'#C9966A');g.addColorStop(.75,'#E8C98F');g.addColorStop(1,'#B98550');return g}
+function spaced(x,t,cx,y,ls){const ws=[...t].map(c=>x.measureText(c).width),w=ws.reduce((a,b)=>a+b+ls,-ls);let p=cx-w/2;x.textAlign='left';[...t].forEach((c,i)=>{x.fillText(c,p,y);p+=ws[i]+ls})}
+function star(x,cx,cy,r,fill){x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx,cy,cx+r,cy);x.quadraticCurveTo(cx,cy,cx,cy+r);x.quadraticCurveTo(cx,cy,cx-r,cy);x.quadraticCurveTo(cx,cy,cx,cy-r);x.fillStyle=fill;x.fill()}
+function orn(x,cx,y,half,fill){x.strokeStyle=fill;x.lineWidth=2;x.beginPath();x.moveTo(cx-half,y);x.lineTo(cx-28,y);x.moveTo(cx+28,y);x.lineTo(cx+half,y);x.stroke();star(x,cx,y,15,fill)}
 function drawCell(x,c,v,m,hide,px,py,w,h){x.save();x.beginPath();x.rect(px,py,w,h);x.clip();x.translate(px+w/2+v.x*w,py+h/2+v.y*h);x.scale(v.s,v.s);x.translate(-w/2,-h/2);
  const k=Math.max(w/c.width,h/c.height),dw=c.width*k,dh=c.height*k;x.drawImage(c,(w-dw)/2,(h-dh)/2,dw,dh);
- if(m&&hide){const t=document.createElement('canvas');t.width=Math.max(4,Math.round(dw/26));t.height=Math.max(4,Math.round(dh/26));t.getContext('2d').drawImage(c,0,0,t.width,t.height);x.save();x.beginPath();x.rect(m.x*w,m.y*h,m.w*w,m.h*h);x.clip();x.imageSmoothingEnabled=true;x.drawImage(t,(w-dw)/2,(h-dh)/2,dw,dh);x.restore()}
- x.restore();x.strokeStyle='#C9966A';x.lineWidth=3;x.strokeRect(px,py,w,h)}
-async function drawArt(cv,o){const W=1080,st=o.fmt==='story',H=st?1920:1350,x=cv.getContext('2d');cv.width=W;cv.height=H;
- x.fillStyle='#F6EFE6';x.fillRect(0,0,W,H);const hh=st?300:240;x.fillStyle='#3B1F12';x.fillRect(0,0,W,hh);
- const lg=await loadImg('logo.png'),lh=hh-50,lw=lg.width*lh/lg.height;x.drawImage(lg,(W-lw)/2,25,lw,lh);
- const cw=480,ch=640,gx=(W-cw*2-40)/2,top=st?hh+170:hh+95;x.textAlign='center';x.fillStyle='#3B1F12';x.font='600 34px Georgia,serif';
- x.fillText('ANTES',gx+cw/2,top-24);x.fillText('DEPOIS',gx+cw+40+cw/2,top-24);
- drawCell(x,o.ca,o.pa.view,o.pa.mask,o.hide,gx,top,cw,ch);drawCell(x,o.cb,o.pb.view,o.pb.mask,o.hide,gx+cw+40,top,cw,ch);
- let y=top+ch+(st?110:80);x.fillStyle='#3B1F12';x.font='500 58px Georgia,serif';x.fillText(o.ss.service||'',W/2,y);
- y+=54;x.fillStyle='#8A5A2B';x.font='34px system-ui,sans-serif';x.fillText(fd(o.pb.date),W/2,y);
- if(o.name){y+=54;x.fillStyle='#3B1F12';x.font='36px system-ui,sans-serif';x.fillText(o.cl.name,W/2,y)}}
+ if(m&&hide){const t=document.createElement('canvas');t.width=Math.max(4,Math.round(dw/26));t.height=Math.max(4,Math.round(dh/26));t.getContext('2d').drawImage(c,0,0,t.width,t.height);x.save();x.beginPath();x.rect(m.x*w,m.y*h,m.w*w,m.h*h);x.clip();x.imageSmoothingEnabled=true;x.drawImage(t,(w-dw)/2,(h-dh)/2,dw,dh);x.restore()}x.restore()}
+async function drawArt(cv,o){await ensureFonts();const W=1080,st=o.fmt==='story',H=st?1920:1350,x=cv.getContext('2d');cv.width=W;cv.height=H;
+ x.drawImage(silk(W,H),0,0);flourish(x,W,H);
+ const lg=await loadImg('logo.png'),lh=st?250:195,lw=lg.width*lh/lg.height,ly=st?250:52;x.drawImage(lg,(W-lw)/2,ly,lw,lh);
+ const cw=470,ch=627,gap=62,gx=(W-cw*2-gap)/2,top=st?720:405,xa=gx,xb=gx+cw+gap,cx=W/2;
+ /* rótulos */
+ x.textBaseline='alphabetic';x.fillStyle='#E9DAC4';x.font='500 34px CZ, Georgia, serif';spaced(x,'ANTES',xa+cw/2,top-40,11);
+ x.font='700 36px CZb, Georgia, serif';x.fillStyle='#F1DDB0';spaced(x,'DEPOIS',xb+cw/2,top-40,11);
+ const tw=(()=>{x.font='700 36px CZb, Georgia, serif';return[...'DEPOIS'].reduce((a,c)=>a+x.measureText(c).width+11,-11)})();
+ star(x,xb+cw/2-tw/2-34,top-58,13,goldG(x,0,0,40,40));star(x,xb+cw/2+tw/2+34,top-58,13,goldG(x,0,0,40,40));
+ /* fotos + molduras */
+ drawCell(x,o.ca,o.pa.view,o.pa.mask,o.hide,xa,top,cw,ch);
+ 
+ drawCell(x,o.cb,o.pb.view,o.pb.mask,o.hide,xb,top,cw,ch);
+ x.strokeStyle='#9B7B58';x.lineWidth=2;x.strokeRect(xa-12,top-12,cw+24,ch+24);
+ x.strokeStyle=goldG(x,xb,top,xb+cw,top+ch);x.lineWidth=2;x.strokeRect(xb-12,top-12,cw+24,ch+24);
+ /* textos */
+ let y=top+ch+(st?150:128);x.fillStyle='#F3E6D3';x.font='italic 600 86px CG, Georgia, serif';spaced(x,o.ss.service||'',cx,y,1);
+ if(o.name){y+=62;x.fillStyle='#E9DAC4';x.font='500 44px CGn, Georgia, serif';spaced(x,o.cl.name,cx,y,2)}
+ y+=64;x.fillStyle=goldG(x,cx-150,y-30,cx+150,y);x.font='500 31px CZ, Georgia, serif';spaced(x,fd(o.pb.date),cx,y,9);
+ y+=st?78:66;orn(x,cx,y,150,goldG(x,cx-150,y,cx+150,y))}
 async function artBlob(){const cv=$('#art'),cl=await get('clients',S.cid);if(!cl.consent||cl.consent.mode!=='public'){modal(`<h2 style="margin-top:0">Falta a autorização</h2><p>${esc(cl.name)} ainda não autorizou a divulgação de imagem. Registre o termo antes de compartilhar.</p><button class="btn" data-a="consent">Registrar termo</button><button class="btn sec" data-a="closem">Fechar</button>`);return null}
  if(S.art.hide&&!(S.cd.pa.mask&&S.cd.pb.mask)){toast('Marque a tarja do rosto nas duas fotos antes (abra a foto no atendimento).');return null}
  return new Promise(r=>cv.toBlob(r,'image/jpeg',.92))}
