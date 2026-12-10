@@ -78,7 +78,7 @@ const fday=s=>{const[a,b,c]=s.split('-');return c+'/'+b+'/'+a};
 const ANG=[['frente','Frente'],['dir','Lateral direita'],['esq','Lateral esquerda'],['costas','Costas'],['topo','Topo'],['pontas','Nuca / pontas']];
 const angName=k=>(ANG.find(a=>a[0]===k)||[,k])[1];
 const DEF=['Mechas','Hidratação','Coloração','Corte + escova','Sobrancelhas'];
-let db;const S={v:'home',cid:null,sid:null,ang:'frente',sel:null,adj:true,cur:null,stack:[],locked:true,art:{fmt:'feed',name:false,hide:false}};
+let db;const S={v:'home',cid:null,sid:null,ang:'frente',sel:null,adj:false,cur:null,stack:[],locked:true,art:{fmt:'feed',name:false,hide:false}};
 const open=()=>new Promise((res,rej)=>{const r=indexedDB.open('antesdepois',1);r.onupgradeneeded=()=>{const d=r.result;['clients','sessions','photos'].forEach(n=>d.createObjectStore(n,{keyPath:'id'}));d.createObjectStore('meta')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const rq=fn(t.objectStore(st));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
 const get=(st,k)=>tx(st,'readonly',s=>s.get(k)),all=st=>tx(st,'readonly',s=>s.getAll()),put=(st,v,k)=>tx(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k)),del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
@@ -132,7 +132,7 @@ async function vSession(){const s=await get('sessions',S.sid),c=await get('clien
  <div class="pair">${['antes','depois'].map(ph=>`<div class="pcol"><b>${ph==='antes'?'Antes':'Depois'}</b><div class="box ${S.sel===ph?'sel':''}" id="bx-${ph}">${cur[ph]?'<div class="w"><img alt=""><i class="mk"></i></div>':`<button class="add" data-a="add" data-ph="${ph}"><span class="big">+</span>Adicionar foto</button>`}</div></div>`).join('')}</div>
  <div id="tb"></div>
  ${cur.antes&&cur.depois?'<button class="btn" data-a="art">Criar arte para compartilhar</button>':''}
- <label style="font-weight:400"><input type="checkbox" id="cadj" ${S.adj?'checked':''}> Tratamento automático de luz e nitidez</label>
+ <label style="font-weight:400"><input type="checkbox" id="cadj" ${S.adj?'checked':''}> Realçar luz e nitidez (opcional)</label>
  <details class="card"><summary><b>Data e anotações</b></summary><label for="sd">Data do atendimento</label><input id="sd" class="in" type="date" value="${s.date}"><label for="sn">Anotações (produtos, fórmula, tempo de pausa…)</label><textarea id="sn" class="in">${esc(s.notes||'')}</textarea></details>`}
 vSession.after=async()=>{const sv=async f=>{const s=await get('sessions',S.sid);Object.assign(s,f);await put('sessions',s)};
  $('#sv').onchange=e=>sv({service:e.target.value});$('#sd').onchange=e=>e.target.value&&sv({date:e.target.value});$('#sn').onchange=e=>sv({notes:e.target.value});$('#cadj').onchange=e=>{S.adj=e.target.checked;render()};
@@ -211,7 +211,7 @@ async function drawArt(cv,o){await ensureFonts();const W=1080,st=o.fmt==='story'
  y+=st?78:66;orn(x,cx,y,150,goldG(x,cx-150,y,cx+150,y))}
 async function artBlob(){const cv=$('#art'),cl=await get('clients',S.cid);if(!cl.consent||cl.consent.mode!=='public'){modal(`<h2 style="margin-top:0">Falta a autorização</h2><p>${esc(cl.name)} ainda não autorizou a divulgação de imagem. Registre o termo antes de compartilhar.</p><button class="btn" data-a="consent">Registrar termo</button><button class="btn sec" data-a="closem">Fechar</button>`);return null}
  if(S.art.hide&&!(S.cd.pa.mask&&S.cd.pb.mask)){toast('Marque a tarja do rosto nas duas fotos antes (abra a foto no atendimento).');return null}
- return new Promise(r=>cv.toBlob(r,'image/jpeg',.92))}
+ return new Promise(r=>cv.toBlob(r,'image/jpeg',.97))}
 /* backup */
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function exportAll(){const[clients,sessions,photos]=await Promise.all([all('clients'),all('sessions'),all('photos')]);const out=[];for(const p of photos)out.push({...p,blob:await b2d(p.blob),thumb:await b2d(p.thumb)});
