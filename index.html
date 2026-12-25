@@ -132,7 +132,7 @@ async function vSession(){const s=await get('sessions',S.sid),c=await get('clien
  <div class="chips">${ANG.map(a=>`<button class="chip ${a[0]===S.ang?'on':''}" data-a="ang" data-k="${a[0]}">${a[1]}${ps.some(p=>p.angle===a[0])?' ●':''}</button>`).join('')}</div>
  <div class="pair">${['antes','depois'].map(ph=>`<div class="pcol"><b>${ph==='antes'?'Antes':'Depois'}</b><div class="box ${S.sel===ph?'sel':''}" id="bx-${ph}">${cur[ph]?'<div class="w"><img alt=""><i class="mk"></i></div>':`<button class="add" data-a="add" data-ph="${ph}"><span class="big">+</span>Adicionar foto</button>`}</div></div>`).join('')}</div>
  <div id="tb"></div>
- ${cur.antes&&cur.depois?'<button class="btn" data-a="art">Criar arte para compartilhar</button>':''}
+ ${cur.depois?'<button class="btn" data-a="art">Criar arte para compartilhar</button>'+(cur.antes?'':'<p class="mut" style="margin:6px 0 0;font-size:14px">Sem a foto do antes: a arte sai só com o resultado.</p>'):''}
  <label style="font-weight:400"><input type="checkbox" id="cadj" ${S.adj?'checked':''}> Realçar luz e nitidez (opcional)</label>
  <details class="card"><summary><b>Data e anotações</b></summary><label for="sd">Data do atendimento</label><input id="sd" class="in" type="date" value="${s.date}"><label for="sn">Anotações (produtos, fórmula, tempo de pausa…)</label><textarea id="sn" class="in">${esc(s.notes||'')}</textarea></details>`}
 vSession.after=async()=>{const sv=async f=>{const s=await get('sessions',S.sid);Object.assign(s,f);await put('sessions',s)};
@@ -193,25 +193,23 @@ function drawCell(x,c,v,m,hide,px,py,w,h){x.save();x.beginPath();x.rect(px,py,w,
 async function drawArt(cv,o){await ensureFonts();const W=1080,st=o.fmt==='story',H=st?1920:1350,x=cv.getContext('2d');cv.width=W*2;cv.height=H*2;x.scale(2,2);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  x.drawImage(silk(W,H),0,0);flourish(x,W,H);
  const lg=await loadImg('logo.png'),lh=st?250:195,lw=lg.width*lh/lg.height,ly=st?250:52;x.drawImage(lg,(W-lw)/2,ly,lw,lh);
- const cw=470,ch=627,gap=62,gx=(W-cw*2-gap)/2,top=st?720:405,xa=gx,xb=gx+cw+gap,cx=W/2;
+ const one=!o.pa,cw=one?(st?640:517):470,ch=one?(st?853:690):627,gap=62,gx=(W-cw*2-gap)/2,top=one?(st?700:385):(st?720:405),xa=gx,xb=one?(W-cw)/2:gx+cw+gap,cx=W/2;
  /* rótulos */
- x.textBaseline='alphabetic';x.fillStyle='#E9DAC4';x.font='500 34px CZ, Georgia, serif';spaced(x,'ANTES',xa+cw/2,top-40,11);
- x.font='700 36px CZb, Georgia, serif';x.fillStyle='#F1DDB0';spaced(x,'DEPOIS',xb+cw/2,top-40,11);
- const tw=(()=>{x.font='700 36px CZb, Georgia, serif';return[...'DEPOIS'].reduce((a,c)=>a+x.measureText(c).width+11,-11)})();
+ x.textBaseline='alphabetic';x.fillStyle='#E9DAC4';x.font='500 34px CZ, Georgia, serif';if(!one)spaced(x,'ANTES',xa+cw/2,top-40,11);
+ const lab=one?'RESULTADO':'DEPOIS';x.font='700 36px CZb, Georgia, serif';x.fillStyle='#F1DDB0';spaced(x,lab,xb+cw/2,top-40,11);
+ const tw=(()=>{x.font='700 36px CZb, Georgia, serif';return[...lab].reduce((a,c)=>a+x.measureText(c).width+11,-11)})();
  star(x,xb+cw/2-tw/2-34,top-58,13,goldG(x,0,0,40,40));star(x,xb+cw/2+tw/2+34,top-58,13,goldG(x,0,0,40,40));
  /* fotos + molduras */
- drawCell(x,o.ca,o.pa.view,o.pa.mask,o.hide,xa,top,cw,ch);
- 
+ if(!one){drawCell(x,o.ca,o.pa.view,o.pa.mask,o.hide,xa,top,cw,ch);x.strokeStyle='#9B7B58';x.lineWidth=2;x.strokeRect(xa-12,top-12,cw+24,ch+24)}
  drawCell(x,o.cb,o.pb.view,o.pb.mask,o.hide,xb,top,cw,ch);
- x.strokeStyle='#9B7B58';x.lineWidth=2;x.strokeRect(xa-12,top-12,cw+24,ch+24);
  x.strokeStyle=goldG(x,xb,top,xb+cw,top+ch);x.lineWidth=2;x.strokeRect(xb-12,top-12,cw+24,ch+24);
  /* textos */
- let y=top+ch+(st?150:128);x.fillStyle='#F3E6D3';x.font='italic 600 86px CG, Georgia, serif';spaced(x,o.ss.service||'',cx,y,1);
+ let y=top+ch+(st?150:(one?112:128));x.fillStyle='#F3E6D3';x.font='italic 600 86px CG, Georgia, serif';spaced(x,o.ss.service||'',cx,y,1);
  if(o.name){y+=62;x.fillStyle='#E9DAC4';x.font='500 44px CGn, Georgia, serif';spaced(x,o.cl.name,cx,y,2)}
  y+=64;x.fillStyle=goldG(x,cx-150,y-30,cx+150,y);x.font='500 31px CZ, Georgia, serif';spaced(x,fd(o.pb.date),cx,y,9);
  y+=st?78:66;orn(x,cx,y,150,goldG(x,cx-150,y,cx+150,y))}
 async function artBlob(){const cv=$('#art'),cl=await get('clients',S.cid);if(!cl.consent||cl.consent.mode!=='public'){modal(`<h2 style="margin-top:0">Falta a autorização</h2><p>${esc(cl.name)} ainda não autorizou a divulgação de imagem. Registre o termo antes de compartilhar.</p><button class="btn" data-a="consent">Registrar termo</button><button class="btn sec" data-a="closem">Fechar</button>`);return null}
- if(S.art.hide&&!(S.cd.pa.mask&&S.cd.pb.mask)){toast('Marque a tarja do rosto nas duas fotos antes (abra a foto no atendimento).');return null}
+ if(S.art.hide&&!((!S.cd.pa||S.cd.pa.mask)&&S.cd.pb.mask)){toast('Marque a tarja do rosto nas duas fotos antes (abra a foto no atendimento).');return null}
  return new Promise(r=>cv.toBlob(r,'image/jpeg',.97))}
 /* backup */
 const b2d=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
